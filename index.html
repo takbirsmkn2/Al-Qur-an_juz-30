@@ -466,6 +466,51 @@
             background: rgba(212, 175, 55, 0.14);
         }
 
+        /* =========================================================
+           5. STICKY BOTTOM AUDIO PLAYER (ROYAL EMERALD & GOLD)
+           ========================================================= */
+        #audio-player-bar {
+            background-color: #022c22;
+            background-image:
+                radial-gradient(circle at 12% 50%, rgba(212, 175, 55, 0.14) 0%, transparent 45%),
+                linear-gradient(135deg, rgba(2, 44, 34, 0.98) 0%, rgba(4, 57, 39, 0.97) 55%, rgba(1, 25, 18, 0.99) 100%);
+            border-top: 1px solid rgba(212, 175, 55, 0.48);
+            color: #ffffff;
+            isolation: isolate;
+        }
+
+        #player-play-btn {
+            background-color: #d4af37;
+            background-image: linear-gradient(135deg, #ebd07a 0%, #d4af37 55%, #b89226 100%);
+            color: #011912;
+        }
+
+        #qari-quick-select {
+            background-color: #043927;
+            color: #ffffff;
+        }
+
+        #qari-quick-select option {
+            background-color: #022c22;
+            color: #ffffff;
+        }
+
+        body.audio-bar-open #main-workspace main {
+            padding-bottom: 11.5rem;
+        }
+
+        @media (min-width: 768px) {
+            body.audio-bar-open #main-workspace main {
+                padding-bottom: 8.5rem;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            body.audio-bar-open #sidebar-list-container {
+                padding-bottom: 8.5rem;
+            }
+        }
+
         .no-scrollbar::-webkit-scrollbar {
             display: none;
         }
@@ -1012,54 +1057,54 @@
     <!-- =========================================================
          STICKY BOTTOM AUDIO PLAYER (2-ROW MOBILE, 1-ROW DESKTOP)
          ========================================================= -->
-    <div id="audio-player-bar" class="hidden fixed bottom-0 inset-x-0 z-40 bg-emerald-950/96 backdrop-blur-md text-white border-t border-gold-500/40 shadow-[0_-10px_30px_rgba(0,0,0,0.4)] pb-safe">
+    <div id="audio-player-bar" class="hidden fixed bottom-0 inset-x-0 z-40 islamic-pattern bg-emerald-950/95 backdrop-blur-md text-white border-t border-gold-500/50 shadow-[0_-12px_32px_rgba(0,0,0,0.48)] pb-safe">
         <!-- Thin Progress Bar -->
-        <div class="w-full h-1 bg-emerald-900 overflow-hidden cursor-pointer" onclick="seekAudioBar(event)">
-            <div id="audio-progress-fill" class="h-full w-0 bg-gradient-to-r from-gold-400 to-emerald-400 transition-[width] duration-150"></div>
+        <div class="w-full h-1.5 bg-emerald-900/90 overflow-hidden cursor-pointer border-b border-emerald-800/60" onclick="seekAudioBar(event)">
+            <div id="audio-progress-fill" class="h-full w-0 bg-gradient-to-r from-gold-300 via-gold-400 to-emerald-400 transition-[width] duration-150"></div>
         </div>
 
-        <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2 flex flex-col md:flex-row md:items-center gap-2 md:gap-4">
+        <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 flex flex-col md:flex-row md:items-center gap-2 md:gap-4">
             <!-- Row 1: Info + Primary Playback Buttons -->
             <div class="flex items-center justify-between gap-2 min-w-0 md:flex-1">
                 <div class="min-w-0 flex-1">
                     <div class="flex items-center gap-1.5">
-                        <span id="player-title" class="text-xs sm:text-sm font-bold text-gold-300 truncate">Al-Fatihah : 1</span>
-                        <span id="player-mode-badge" class="px-1.5 py-0.5 rounded bg-white/10 text-[9px] sm:text-[10px] font-bold text-emerald-200 shrink-0">• 1 Ayat</span>
-                        <span id="player-status-dot" class="hidden w-2 h-2 rounded-full bg-gold-400 animate-ping shrink-0"></span>
+                        <span id="player-title" class="text-xs sm:text-sm font-extrabold text-gold-300 drop-shadow-sm truncate">Al-Fatihah : 1</span>
+                        <span id="player-mode-badge" class="px-2 py-0.5 rounded-md bg-emerald-800/85 border border-gold-400/40 text-[9px] sm:text-[10px] font-bold text-gold-200 shrink-0">• 1 Ayat</span>
+                        <span id="player-status-dot" class="hidden w-2 h-2 rounded-full bg-gold-300 animate-ping shrink-0"></span>
                     </div>
-                    <div id="player-qari-subtitle" class="text-[10px] sm:text-[11px] text-emerald-200/80 truncate">Syekh Mishary Rashid Alafasy</div>
+                    <div id="player-qari-subtitle" class="text-[10px] sm:text-[11px] font-medium text-emerald-100/90 truncate">Syekh Mishary Rashid Alafasy</div>
                 </div>
 
-                <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
-                    <button type="button" onclick="playPrevAudioAyah()" class="p-2 min-w-[36px] min-h-[36px] rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition" title="Ayat Sebelumnya" aria-label="Ayat Sebelumnya">
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="playPrevAudioAyah()" class="p-2 min-w-[36px] min-h-[36px] rounded-xl bg-white/10 hover:bg-white/25 border border-white/20 text-white flex items-center justify-center shadow-sm transition" title="Ayat Sebelumnya" aria-label="Ayat Sebelumnya">
                         <i data-lucide="skip-back" class="w-4 h-4"></i>
                     </button>
-                    <button id="player-play-btn" type="button" onclick="toggleMainAudioPlay()" class="w-10 h-10 rounded-full bg-gradient-to-br from-gold-300 to-gold-500 hover:brightness-110 text-emerald-975 flex items-center justify-center shadow-lg transition active:scale-95" title="Putar / Jeda" aria-label="Putar atau Jeda">
-                        <i id="player-play-icon" data-lucide="play" class="w-5 h-5"></i>
+                    <button id="player-play-btn" type="button" onclick="toggleMainAudioPlay()" class="w-10 h-10 rounded-full bg-gradient-to-br from-gold-300 to-gold-500 hover:brightness-110 text-emerald-975 border border-gold-200/70 flex items-center justify-center shadow-lg transition active:scale-95" title="Putar / Jeda" aria-label="Putar atau Jeda">
+                        <i id="player-play-icon" data-lucide="play" class="w-5 h-5 text-emerald-975"></i>
                     </button>
-                    <button type="button" onclick="playNextAudioAyah(true)" class="p-2 min-w-[36px] min-h-[36px] rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition" title="Ayat Berikutnya" aria-label="Ayat Berikutnya">
+                    <button type="button" onclick="playNextAudioAyah(true)" class="p-2 min-w-[36px] min-h-[36px] rounded-xl bg-white/10 hover:bg-white/25 border border-white/20 text-white flex items-center justify-center shadow-sm transition" title="Ayat Berikutnya" aria-label="Ayat Berikutnya">
                         <i data-lucide="skip-forward" class="w-4 h-4"></i>
                     </button>
                 </div>
             </div>
 
             <!-- Row 2 (Mobile) / Right Side (Desktop): Loop, Speed, 11 Qari Selector, Close -->
-            <div class="flex items-center justify-between md:justify-end gap-1.5 shrink-0 border-t border-white/10 pt-1.5 md:border-t-0 md:pt-0">
+            <div class="flex items-center justify-between md:justify-end gap-1.5 shrink-0 border-t border-gold-400/20 pt-2 md:border-t-0 md:pt-0">
                 <div class="flex items-center gap-1.5">
-                    <button id="player-repeat-btn" type="button" onclick="cycleRepeatMode()" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] sm:text-[11px] font-bold text-emerald-100 whitespace-nowrap transition" title="Pengulangan Ayat">
+                    <button id="player-repeat-btn" type="button" onclick="cycleRepeatMode()" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/25 border border-white/20 text-[10px] sm:text-[11px] font-bold text-white whitespace-nowrap transition" title="Pengulangan Ayat">
                         Ulang: 1x
                     </button>
-                    <button id="player-speed-btn" type="button" onclick="cyclePlaybackSpeed()" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] sm:text-[11px] font-bold text-emerald-100 whitespace-nowrap transition" title="Kecepatan Bacaan">
+                    <button id="player-speed-btn" type="button" onclick="cyclePlaybackSpeed()" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/25 border border-white/20 text-[10px] sm:text-[11px] font-bold text-white whitespace-nowrap transition" title="Kecepatan Bacaan">
                         1.0x
                     </button>
                 </div>
 
                 <div class="flex items-center gap-1.5 min-w-0">
-                    <select id="qari-quick-select" onchange="selectQari(this.value)" class="max-w-[135px] sm:max-w-[170px] px-2 py-1.5 rounded-lg bg-emerald-900 border border-gold-400/35 text-[10px] sm:text-[11px] font-semibold text-white outline-none"></select>
-                    <button type="button" onclick="openQariModal()" class="px-2.5 py-1.5 rounded-lg bg-gold-500/20 hover:bg-gold-500/30 border border-gold-400/50 text-[10px] sm:text-[11px] font-bold text-gold-200 whitespace-nowrap transition">
+                    <select id="qari-quick-select" onchange="selectQari(this.value)" class="max-w-[135px] sm:max-w-[170px] px-2 py-1.5 rounded-lg bg-emerald-850 border border-gold-400/50 text-[10px] sm:text-[11px] font-semibold text-white outline-none focus:border-gold-300"></select>
+                    <button type="button" onclick="openQariModal()" class="px-2.5 py-1.5 rounded-lg bg-gold-500/20 hover:bg-gold-500/35 border border-gold-400/60 text-[10px] sm:text-[11px] font-bold text-gold-200 whitespace-nowrap transition">
                         11 Qari
                     </button>
-                    <button type="button" onclick="stopAudioPlayback()" class="p-1.5 rounded-lg bg-white/10 hover:bg-rose-500/80 text-white transition" title="Tutup Pemutar" aria-label="Tutup Pemutar">
+                    <button type="button" onclick="stopAudioPlayback()" class="p-1.5 rounded-lg bg-white/10 hover:bg-rose-600 border border-white/20 text-white transition" title="Tutup Pemutar" aria-label="Tutup Pemutar">
                         <i data-lucide="x" class="w-4 h-4"></i>
                     </button>
                 </div>
@@ -3095,7 +3140,7 @@
             const sel = document.getElementById('qari-quick-select');
             if (sel) {
                 sel.innerHTML = QARIS.map((q) =>
-                    `<option value="${q.id}" ${q.id === qari.id ? 'selected' : ''}>${escapeHtml(q.name)}${q.isIndonesia ? ' (ID)' : ''}</option>`
+                    `<option class="bg-emerald-950 text-white" value="${q.id}" ${q.id === qari.id ? 'selected' : ''}>${escapeHtml(q.name)}${q.isIndonesia ? ' (ID)' : ''}</option>`
                 ).join('');
             }
             const sub = document.getElementById('player-qari-subtitle');
@@ -3388,13 +3433,24 @@
 
             const target = computeNextTargetAyah();
             if (target) {
-                playAyah(target.surah, target.ayah, state.audio.playMode === 'single' ? 'single' : state.audio.playMode);
+                playAyah(target.surah, target.ayah, state.audio.playMode);
             } else {
                 state.audio.isPlaying = false;
+                state.audio.repeatCount = 0;
                 releaseWakeLock();
                 updateAudioUIState();
-                showToast('Pemutaran selesai.');
             }
+        }
+
+        function updateRepeatButtonStyle() {
+            const btn = document.getElementById('player-repeat-btn');
+            if (!btn) return;
+            const current = REPEAT_MODES.find((r) => r.value === state.audio.repeatLimit) || REPEAT_MODES[0];
+            btn.textContent = current.label;
+            const activeRepeat = state.audio.repeatLimit !== 1;
+            btn.className = activeRepeat
+                ? 'px-2.5 py-1.5 rounded-lg bg-gold-500/25 hover:bg-gold-500/35 border border-gold-400/70 text-[10px] sm:text-[11px] font-bold text-gold-200 whitespace-nowrap transition'
+                : 'px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/25 border border-white/20 text-[10px] sm:text-[11px] font-bold text-white whitespace-nowrap transition';
         }
 
         function cycleRepeatMode() {
@@ -3402,8 +3458,7 @@
             const next = REPEAT_MODES[(curIdx + 1) % REPEAT_MODES.length];
             state.audio.repeatLimit = next.value;
             state.audio.repeatCount = 0;
-            const btn = document.getElementById('player-repeat-btn');
-            if (btn) btn.textContent = next.label;
+            updateRepeatButtonStyle();
             showToast(`Mode pengulangan: ${next.label}`);
         }
 
@@ -3424,6 +3479,7 @@
 
         function showAudioPlayerBar() {
             document.getElementById('audio-player-bar')?.classList.remove('hidden');
+            document.body.classList.add('audio-bar-open');
         }
 
         function stopAudioPlayback() {
@@ -3435,6 +3491,7 @@
             state.audio.isLoading = false;
             releaseWakeLock();
             document.getElementById('audio-player-bar')?.classList.add('hidden');
+            document.body.classList.remove('audio-bar-open');
             const fill = document.getElementById('audio-progress-fill');
             if (fill) fill.style.width = '0%';
             updateAudioUIState();
@@ -3476,9 +3533,10 @@
 
             const mainBtn = document.getElementById('player-play-btn');
             if (mainBtn) {
-                mainBtn.innerHTML = `<i data-lucide="${state.audio.isPlaying ? 'pause' : 'play'}" class="w-5 h-5"></i>`;
+                mainBtn.innerHTML = `<i data-lucide="${state.audio.isPlaying ? 'pause' : 'play'}" class="w-5 h-5 text-emerald-975"></i>`;
             }
 
+            updateRepeatButtonStyle();
             syncPlayFullSurahButton();
 
             // Update card highlights in study view
