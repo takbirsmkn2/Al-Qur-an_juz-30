@@ -826,7 +826,7 @@
 
                     <div class="relative z-10 mt-5 pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-2.5">
                         <div class="flex flex-wrap items-center gap-2">
-                            <button type="button" onclick="playFullSurah()" class="px-4 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-emerald-950 font-bold text-xs flex items-center gap-1.5 shadow-md transition cursor-pointer">
+                            <button id="btn-play-full-surah" type="button" onclick="playFullSurah()" class="px-4 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-emerald-950 font-bold text-xs flex items-center gap-1.5 shadow-md transition cursor-pointer" title="Putar 1 Surah Penuh (Berlanjut Otomatis)">
                                 <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i> Putar 1 Surah
                             </button>
                             <button type="button" onclick="openSurahInfoModal()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs flex items-center gap-1.5 border border-white/15 transition cursor-pointer">
@@ -1277,7 +1277,7 @@
                 currentSurah: 1,
                 currentAyah: 1,
                 totalAyahsInSurah: 7,
-                playMode: 'surah', // 'single' | 'surah' | 'page' | 'range'
+                playMode: 'single', // 'single' | 'surah' | 'page' | 'range'
                 repeatMode: 'next', // 'next' | 'repeat1' | 'repeat3' | 'repeat5' | 'infinite'
                 repeatCounter: 0,
                 speed: 1.0,
@@ -3314,6 +3314,7 @@
                 toInput.max = String(s.numberOfAyahs);
                 toInput.placeholder = String(s.numberOfAyahs);
             }
+            updatePlayPauseUI();
         }
 
         function getActiveAyahFilter(surahData) {
@@ -3445,9 +3446,20 @@
 
             const tajwidClass = state.settings.tajwid ? 'tajwid-active' : '';
             const blurClass = state.settings.tahfidzMode ? 'tahfidz-blur' : '';
+            const audioEl = document.getElementById('quran-audio');
 
             container.innerHTML = filterInfo.list.map(a => {
                 const isPlaying = state.audio.isPlaying && state.audio.currentSurah === s.number && state.audio.currentAyah === a.numberInSurah;
+                const isSinglePlaying = isPlaying && state.audio.playMode === 'single';
+                const isSinglePaused = !state.audio.isPlaying &&
+                    state.audio.playMode === 'single' &&
+                    state.audio.currentSurah === s.number &&
+                    state.audio.currentAyah === a.numberInSurah &&
+                    Boolean(audioEl && audioEl.src && audioEl.currentTime > 0);
+                const ayahBtnLabel = isSinglePlaying ? 'Jeda' : (isSinglePaused ? 'Lanjut' : 'Putar');
+                const ayahBtnTitle = isSinglePlaying
+                    ? 'Jeda Ayat Ini'
+                    : (isSinglePaused ? 'Lanjutkan Ayat Ini (Tidak Lanjut ke Ayat Berikutnya)' : 'Putar Ayat Ini Saja (Tidak Lanjut ke Ayat Berikutnya)');
                 const isMemorized = Boolean(state.memorizedAyahs[`${s.number}:${a.numberInSurah}`]);
                 const isBookmarked = Boolean(state.lastRead && state.lastRead.surah === s.number && state.lastRead.ayah === a.numberInSurah);
 
@@ -3466,9 +3478,9 @@
                             </div>
 
                             <div class="flex flex-wrap items-center gap-1.5">
-                                <button type="button" onclick="playAyah(${s.number}, ${a.numberInSurah}, 'surah')" class="px-2.5 py-1.5 rounded-xl bg-gold-500/20 hover:bg-gold-500 text-emerald-950 dark:text-gold-300 dark:hover:text-emerald-950 text-xs font-bold flex items-center gap-1 transition cursor-pointer" title="Putar Murottal Ayat Ini">
-                                    <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
-                                    <span class="hidden sm:inline">Putar</span>
+                                <button type="button" data-ayah-play-btn="${s.number}-${a.numberInSurah}" onclick="toggleSingleAyahPlayback(${s.number}, ${a.numberInSurah})" class="px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition cursor-pointer ${isSinglePlaying ? 'bg-gold-500 text-emerald-950 shadow-sm' : 'bg-gold-500/20 hover:bg-gold-500 text-emerald-950 dark:text-gold-300 dark:hover:text-emerald-950'}" title="${ayahBtnTitle}" aria-label="${isSinglePlaying ? 'Jeda' : 'Putar'} QS. ${s.number}:${a.numberInSurah} saja">
+                                    <i data-lucide="${isSinglePlaying ? 'pause' : 'play'}" class="w-3.5 h-3.5 fill-current"></i>
+                                    <span class="hidden sm:inline">${ayahBtnLabel}</span>
                                 </button>
                                 <button type="button" onclick="openTafsirModal(${s.number}, ${a.numberInSurah})" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/25 text-emerald-800 dark:text-emerald-300 text-xs font-bold flex items-center gap-1 transition cursor-pointer" title="Buka Tafsir &amp; Asbabun Nuzul">
                                     <i data-lucide="library" class="w-3.5 h-3.5"></i>
@@ -3781,14 +3793,67 @@
         }
 
         function updatePlayPauseUI() {
-            const icon = document.getElementById('play-pause-icon');
-            const statusIcon = document.getElementById('audio-status-icon');
-            if (icon) {
-                icon.setAttribute('data-lucide', state.audio.isPlaying ? 'pause' : 'play');
+            const audio = document.getElementById('quran-audio');
+            const hasPausedAudio = Boolean(audio && audio.src && audio.currentTime > 0);
+
+            const playPauseBtn = document.getElementById('btn-play-pause');
+            if (playPauseBtn) {
+                playPauseBtn.innerHTML = `<i data-lucide="${state.audio.isPlaying ? 'pause' : 'play'}" id="play-pause-icon" class="w-5 h-5 fill-current"></i>`;
             }
+
+            const statusIcon = document.getElementById('audio-status-icon');
             if (statusIcon) {
                 statusIcon.classList.toggle('animate-pulse', state.audio.isPlaying);
             }
+
+            // Sinkronisasi tombol "Putar 1 Surah" di bagian atas
+            const fullSurahBtn = document.getElementById('btn-play-full-surah');
+            if (fullSurahBtn) {
+                const isFullPlaying = state.audio.isPlaying &&
+                    state.audio.playMode === 'surah' &&
+                    state.audio.currentSurah === state.currentSurahNumber;
+                const isFullPaused = !state.audio.isPlaying &&
+                    state.audio.playMode === 'surah' &&
+                    state.audio.currentSurah === state.currentSurahNumber &&
+                    hasPausedAudio;
+
+                fullSurahBtn.title = isFullPlaying
+                    ? 'Jeda Pemutaran 1 Surah'
+                    : (isFullPaused ? 'Lanjutkan Pemutaran 1 Surah' : 'Putar 1 Surah Penuh (Berlanjut Otomatis)');
+                fullSurahBtn.innerHTML = isFullPlaying
+                    ? `<i data-lucide="pause" class="w-3.5 h-3.5 fill-current"></i> Jeda 1 Surah`
+                    : (isFullPaused
+                        ? `<i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i> Lanjut 1 Surah`
+                        : `<i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i> Putar 1 Surah`);
+            }
+
+            // Sinkronisasi seluruh tombol panah putar per ayat (mode single)
+            document.querySelectorAll('[data-ayah-play-btn]').forEach(btn => {
+                const key = btn.getAttribute('data-ayah-play-btn') || '';
+                const [sStr, aStr] = key.split('-');
+                const sNum = Number(sStr);
+                const aNum = Number(aStr);
+                const isThisSinglePlaying = state.audio.isPlaying &&
+                    state.audio.playMode === 'single' &&
+                    state.audio.currentSurah === sNum &&
+                    state.audio.currentAyah === aNum;
+                const isThisSinglePaused = !state.audio.isPlaying &&
+                    state.audio.playMode === 'single' &&
+                    state.audio.currentSurah === sNum &&
+                    state.audio.currentAyah === aNum &&
+                    hasPausedAudio;
+
+                btn.className = isThisSinglePlaying
+                    ? 'px-2.5 py-1.5 rounded-xl bg-gold-500 text-emerald-950 shadow-sm text-xs font-bold flex items-center gap-1 transition cursor-pointer'
+                    : 'px-2.5 py-1.5 rounded-xl bg-gold-500/20 hover:bg-gold-500 text-emerald-950 dark:text-gold-300 dark:hover:text-emerald-950 text-xs font-bold flex items-center gap-1 transition cursor-pointer';
+                btn.title = isThisSinglePlaying
+                    ? 'Jeda Ayat Ini'
+                    : (isThisSinglePaused ? 'Lanjutkan Ayat Ini (Tidak Lanjut ke Ayat Berikutnya)' : 'Putar Ayat Ini Saja (Tidak Lanjut ke Ayat Berikutnya)');
+                btn.setAttribute('aria-label', `${isThisSinglePlaying ? 'Jeda' : 'Putar'} QS. ${sNum}:${aNum} saja`);
+                const labelText = isThisSinglePlaying ? 'Jeda' : (isThisSinglePaused ? 'Lanjut' : 'Putar');
+                btn.innerHTML = `<i data-lucide="${isThisSinglePlaying ? 'pause' : 'play'}" class="w-3.5 h-3.5 fill-current"></i><span class="hidden sm:inline">${labelText}</span>`;
+            });
+
             safeRefreshIcons();
         }
 
@@ -3850,35 +3915,72 @@
                 if (!('mediaSession' in navigator)) return;
                 const sMeta = getSurahMeta(surahNum);
                 const q = getActiveQari();
+                const albumMode = state.audio.playMode === 'single'
+                    ? '1 Ayat'
+                    : (state.audio.playMode === 'surah' ? '1 Surah' : (state.audio.playMode === 'page' ? '1 Halaman' : 'Rentang Ayat'));
 
                 navigator.mediaSession.metadata = new MediaMetadata({
                     title: `QS. ${sMeta.englishName} : Ayat ${ayahNum}`,
                     artist: q.name,
-                    album: 'Al-Qur\'an Digital 30 Juz'
+                    album: `Al-Qur'an Digital 30 Juz • ${albumMode}`
                 });
 
                 navigator.mediaSession.setActionHandler('play', () => togglePlayPause());
                 navigator.mediaSession.setActionHandler('pause', () => togglePlayPause());
-                navigator.mediaSession.setActionHandler('nexttrack', () => playNextAyah());
                 navigator.mediaSession.setActionHandler('previoustrack', () => playPrevAyah());
+                navigator.mediaSession.setActionHandler('nexttrack', () => playNextAyah());
             } catch (err) {
-                // Ignore if unsupported
+                // Abaikan jika browser tidak mendukung Media Session action handler
             }
         }
 
         function preloadNextAyah(surahNum, ayahNum) {
             try {
-                const sMeta = getSurahMeta(surahNum);
-                if (ayahNum < sMeta.numberOfAyahs) {
-                    const urls = getAudioUrlsForAyah(surahNum, ayahNum + 1);
-                    if (urls[0]) nextAyahPreloader.src = urls[0];
+                if (state.audio.playMode === 'single') return;
+
+                let nextSurah = Number(surahNum);
+                let nextAyah = Number(ayahNum);
+
+                if (state.audio.playMode === 'range' && state.audio.rangeSurah === nextSurah && state.audio.rangeEnd) {
+                    if (nextAyah < state.audio.rangeEnd) {
+                        nextAyah += 1;
+                    } else {
+                        return;
+                    }
+                } else if (state.audio.playMode === 'page' && state.currentPageData?.ayahs?.length) {
+                    const idx = state.currentPageData.ayahs.findIndex(
+                        item => item.surah.number === nextSurah && item.numberInSurah === nextAyah
+                    );
+                    if (idx >= 0 && idx < state.currentPageData.ayahs.length - 1) {
+                        const next = state.currentPageData.ayahs[idx + 1];
+                        nextSurah = next.surah.number;
+                        nextAyah = next.numberInSurah;
+                    } else {
+                        return;
+                    }
+                } else {
+                    const sMeta = getSurahMeta(nextSurah);
+                    if (nextAyah < sMeta.numberOfAyahs) {
+                        nextAyah += 1;
+                    } else if (nextSurah < 114) {
+                        nextSurah += 1;
+                        nextAyah = 1;
+                    } else {
+                        return;
+                    }
+                }
+
+                const urls = getAudioUrlsForAyah(nextSurah, nextAyah);
+                if (urls.length && nextAyahPreloader.src !== urls[0]) {
+                    nextAyahPreloader.src = urls[0];
+                    nextAyahPreloader.load();
                 }
             } catch (err) {
-                // Silent preload failure
+                // Abaikan kegagalan preload agar tidak mengganggu playback utama
             }
         }
 
-        function playAyah(surahNum, ayahNum, mode = 'surah') {
+        function playAyah(surahNum, ayahNum, mode = 'single') {
             const audio = document.getElementById('quran-audio');
             if (!audio) return;
 
@@ -3899,8 +4001,19 @@
             state.audio.fallbackUrls = urls;
             state.audio.fallbackIndex = 0;
 
+            const modeTags = {
+                single: '1 Ayat',
+                surah: '1 Surah',
+                page: `Hal. ${state.currentPageNumber}`,
+                range: `${state.audio.rangeStart}–${state.audio.rangeEnd}`
+            };
+            const modeTag = modeTags[mode] || '';
             const titleEl = document.getElementById('player-track-title');
-            if (titleEl) titleEl.textContent = `QS. ${sMeta.englishName} : Ayat ${aNum}`;
+            if (titleEl) {
+                titleEl.textContent = modeTag
+                    ? `QS. ${sMeta.englishName} : ${aNum} • ${modeTag}`
+                    : `QS. ${sMeta.englishName} : Ayat ${aNum}`;
+            }
             populateQariSelectors();
 
             audio.src = urls[0];
@@ -3914,7 +4027,9 @@
                 highlightActiveAyah();
                 scrollToActiveAyah(sNum, aNum);
                 updateMediaSession(sNum, aNum);
-                preloadNextAyah(sNum, aNum);
+                if (mode !== 'single') {
+                    preloadNextAyah(sNum, aNum);
+                }
                 requestWakeLock();
             }).catch(err => {
                 if (myToken !== state.audio.requestToken) return;
@@ -3926,9 +4041,72 @@
             });
         }
 
+        function toggleSingleAyahPlayback(surahNum, ayahNum) {
+            const sNum = Number(surahNum);
+            const aNum = Number(ayahNum);
+            const audio = document.getElementById('quran-audio');
+            const isSameSingleAyah = state.audio.playMode === 'single' &&
+                state.audio.currentSurah === sNum &&
+                state.audio.currentAyah === aNum &&
+                Boolean(audio && audio.src);
+
+            if (isSameSingleAyah && state.audio.isPlaying) {
+                audio.pause();
+                state.audio.isPlaying = false;
+                updatePlayPauseUI();
+                releaseWakeLock();
+                return;
+            }
+
+            if (isSameSingleAyah && audio.paused && audio.currentTime > 0) {
+                audio.play().then(() => {
+                    state.audio.isPlaying = true;
+                    highlightActiveAyah();
+                    updatePlayPauseUI();
+                    scrollToActiveAyah(sNum, aNum);
+                    requestWakeLock();
+                }).catch(() => {
+                    playAyah(sNum, aNum, 'single');
+                });
+                return;
+            }
+
+            const sMeta = getSurahMeta(sNum);
+            playAyah(sNum, aNum, 'single');
+            showToast(`Memutar QS. ${sMeta.englishName} : Ayat ${aNum} (hanya 1 ayat)`);
+        }
+
         function playFullSurah() {
-            if (!state.currentSurahData) return;
-            playAyah(state.currentSurahData.number, 1, 'surah');
+            const s = state.currentSurahData;
+            if (!s) return;
+            const audio = document.getElementById('quran-audio');
+            const isSameSurahMode = state.audio.playMode === 'surah' &&
+                state.audio.currentSurah === s.number &&
+                Boolean(audio && audio.src);
+
+            if (isSameSurahMode && state.audio.isPlaying) {
+                audio.pause();
+                state.audio.isPlaying = false;
+                updatePlayPauseUI();
+                releaseWakeLock();
+                return;
+            }
+
+            if (isSameSurahMode && audio.paused && audio.currentTime > 0) {
+                audio.play().then(() => {
+                    state.audio.isPlaying = true;
+                    highlightActiveAyah();
+                    updatePlayPauseUI();
+                    scrollToActiveAyah(state.audio.currentSurah, state.audio.currentAyah);
+                    requestWakeLock();
+                }).catch(() => {
+                    playAyah(s.number, state.audio.currentAyah || 1, 'surah');
+                });
+                return;
+            }
+
+            playAyah(s.number, 1, 'surah');
+            showToast(`Memutar 1 Surah penuh: QS. ${s.englishName}`);
         }
 
         function togglePlayPause() {
@@ -3940,7 +4118,7 @@
                     const first = state.currentPageData.ayahs[0];
                     playAyah(first.surah.number, first.numberInSurah, 'page');
                 } else {
-                    playAyah(state.currentSurahNumber || 1, 1, 'surah');
+                    playAyah(state.currentSurahNumber || 1, 1, 'single');
                 }
                 return;
             }
@@ -3948,6 +4126,7 @@
             if (audio.paused) {
                 audio.play().then(() => {
                     state.audio.isPlaying = true;
+                    highlightActiveAyah();
                     updatePlayPauseUI();
                     requestWakeLock();
                 }).catch(() => {});
@@ -4009,11 +4188,12 @@
                 return;
             }
 
-            // Normal surah playback
+            // Normal surah / single playback
+            const nextMode = state.audio.playMode === 'single' ? 'single' : 'surah';
             if (a < sMeta.numberOfAyahs) {
-                playAyah(s, a + 1, 'surah');
+                playAyah(s, a + 1, nextMode);
             } else if (s < 114) {
-                loadSurah(s + 1).then(() => playAyah(s + 1, 1, 'surah'));
+                loadSurah(s + 1).then(() => playAyah(s + 1, 1, nextMode));
             } else {
                 stopAudioPlayback();
                 showToast('Alhamdulillah, khatam 30 Juz selesai diputar');
@@ -4033,12 +4213,13 @@
                 }
             }
 
+            const prevMode = state.audio.playMode === 'single' ? 'single' : state.audio.playMode;
             if (a > 1) {
-                playAyah(s, a - 1, state.audio.playMode);
+                playAyah(s, a - 1, prevMode);
             } else if (s > 1) {
                 loadSurah(s - 1).then(() => {
                     const prevMeta = getSurahMeta(s - 1);
-                    playAyah(s - 1, prevMeta.numberOfAyahs, 'surah');
+                    playAyah(s - 1, prevMeta.numberOfAyahs, state.audio.playMode === 'single' ? 'single' : 'surah');
                 });
             }
         }
@@ -4538,6 +4719,7 @@
             if (audio) {
                 audio.addEventListener('playing', () => {
                     state.audio.isPlaying = true;
+                    highlightActiveAyah();
                     updatePlayPauseUI();
                 });
 
